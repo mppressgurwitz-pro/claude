@@ -46,20 +46,24 @@ curl -fsS "https://events.pressgurwitz.art/k1/" | grep -F "Канал публи
 ```
 
 Ожидаемый вывод — строка из `deploy/events/k1/index.html`. Пустой вывод значит, что по URL
-отдаётся другой документ.
+отдаётся другой документ. Код 200 без этой строки выкладкой файла из git не считается.
 
-На 2026-11-02 `curl` по `https://events.pressgurwitz.art/k1/` вернул 200 и документ
-без строки `Канал публикации работает` и без заголовка
-`Kimi k1 — тест канала публикации`. Путь
-`https://events.pressgurwitz.art/does-not-exist-zz/` в тот же момент вернул 404.
-Для выкладки нужны оба факта: код 200 и строка из закоммиченного `index.html`.
+Замер 2026-11-30, обычный GET, редиректа нет. В git по-прежнему только `deploy/events/k1/`.
 
-Тогда же `https://events.pressgurwitz.art/z1/` и `https://savaceherbs.ru/k1/`
-отвечали 200, хотя папок `deploy/events/z1/` и `deploy/savaceherbs.ru/k1/` в git нет.
-Перед новым номером открой URL: занятый номер может быть на сайте и отсутствовать
-в этом репозитории.
+| URL | Код | Тело |
+|---|---|---|
+| `https://events.pressgurwitz.art/k1/` | 200 | строки `Канал публикации работает` нет, `<title>` из git (`Kimi k1 — тест канала публикации`) нет. Отданный `<title>`: «Мероприятия для девушек в Москве \| Press Gurwitz», canonical — корень `https://events.pressgurwitz.art/` |
+| `https://events.pressgurwitz.art/k2/` | 404 | пустое тело |
+| `https://events.pressgurwitz.art/c1/` | 200 | папки `deploy/events/c1/` в git нет; canonical страницы — `https://events.pressgurwitz.art/c1/` |
+| `https://events.pressgurwitz.art/x1/` | 404 | пустое тело |
+| `https://events.pressgurwitz.art/z1/` и `/z2/` | 200 | папок в git нет. `<title>`: «Эксклюзивные события для девушек в Москве — Press Gurwitz Teen» |
+| `https://events.pressgurwitz.art/does-not-exist-zz/` | 404 | пустое тело |
+| `https://savaceherbs.ru/k1/` | 410 | пустое тело. 2026-11-02 этот URL отвечал 200. Папки `deploy/savaceherbs.ru/k1/` в git нет |
+| `https://loft43.ru/k1/`, `https://savecost.ru/k1/` | 404 | пустое тело |
 
-HTML корня сайта (каталог «варианты дизайна») в этом репозитории не хранится. Пустая таблица на корне не заменяет проверку вложенного URL.
+Перед новым номером открой URL. Номер может быть занят на сайте и отсутствовать в этом репозитории, а код ответа со временем меняется.
+
+Корень `https://events.pressgurwitz.art/` — каталог «варианты дизайна», его HTML в репозитории не хранится. На 2026-11-30 в таблице каталога одна строка: «Варианты готовятся». Часть адресов `<префикс><номер>` при этом уже отвечает 200. Занятость номера проверяй запросом к самому URL.
 
 Если строка не находится, смотри `/var/log/qp-deploy.log` на CX43. Caddyfile, docker-compose, DNS и корень сайта этим репозиторием не меняются.
 
