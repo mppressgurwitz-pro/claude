@@ -48,22 +48,30 @@ curl -fsS "https://events.pressgurwitz.art/k1/" | grep -F "Канал публи
 Ожидаемый вывод — строка из `deploy/events/k1/index.html`. Пустой вывод значит, что по URL
 отдаётся другой документ. Код 200 без этой строки выкладкой файла из git не считается.
 
-Замер 2026-11-30, обычный GET, редиректа нет. В git по-прежнему только `deploy/events/k1/`.
+Замер 2026-12-07, обычный GET, редирект не следовал. В git по-прежнему только `deploy/events/k1/`.
+Строка `Канал публикации работает` в ответах этого замера не встретилась. Номера выше 8 не проверялись.
+
+Проверены номера 1–8 префиксов `z` `k` `c` `x` на четырёх доменах из таблицы «Сайты и домены».
+В таблице ниже — ответы, отличные от пустого 404. Остальные адреса этого диапазона на `events.pressgurwitz.art`, `loft43.ru` и `savecost.ru` отдают 404 с пустым телом. Так же отвечает `https://events.pressgurwitz.art/does-not-exist-zz/`.
 
 | URL | Код | Тело |
 |---|---|---|
-| `https://events.pressgurwitz.art/k1/` | 200 | строки `Канал публикации работает` нет, `<title>` из git (`Kimi k1 — тест канала публикации`) нет. Отданный `<title>`: «Мероприятия для девушек в Москве \| Press Gurwitz», canonical — корень `https://events.pressgurwitz.art/` |
-| `https://events.pressgurwitz.art/k2/` | 404 | пустое тело |
-| `https://events.pressgurwitz.art/c1/` | 200 | папки `deploy/events/c1/` в git нет; canonical страницы — `https://events.pressgurwitz.art/c1/` |
-| `https://events.pressgurwitz.art/x1/` | 404 | пустое тело |
-| `https://events.pressgurwitz.art/z1/` и `/z2/` | 200 | папок в git нет. `<title>`: «Эксклюзивные события для девушек в Москве — Press Gurwitz Teen» |
-| `https://events.pressgurwitz.art/does-not-exist-zz/` | 404 | пустое тело |
-| `https://savaceherbs.ru/k1/` | 410 | пустое тело. 2026-11-02 этот URL отвечал 200. Папки `deploy/savaceherbs.ru/k1/` в git нет |
-| `https://loft43.ru/k1/`, `https://savecost.ru/k1/` | 404 | пустое тело |
+| `https://events.pressgurwitz.art/k1/` | 200 | строки из git и `<title>` из git (`Kimi k1 — тест канала публикации`) в теле нет. `<title>`: «Мероприятия для девушек в Москве \| Press Gurwitz», canonical — `https://events.pressgurwitz.art/` |
+| `https://events.pressgurwitz.art/c1/` | 200 | папки `deploy/events/c1/` в git нет. `<title>`: «Мероприятия для девушек в Москве \| Press Gurwitz», canonical — `https://events.pressgurwitz.art/c1/` |
+| `https://events.pressgurwitz.art/z1/` и `/z2/` | 200 | папок в git нет. `<title>`: «Эксклюзивные события для девушек в Москве — Press Gurwitz Teen», canonical — `https://pressgurwitz.art//` |
+| `https://events.pressgurwitz.art/z3/` | 200 | папки в git нет. `<title>`: «Эксклюзивные мероприятия и мастер-классы для девушек-подростков в Москве \| Press Gurwitz Teen», canonical — `https://pressgurwitz.art/teen/` |
+| `https://savaceherbs.ru/k1/` и `/z1/` | 410 | пустое тело. `/k1/` на 2026-11-02 отвечал 200. Папок `deploy/savaceherbs.ru/` в git нет |
+| `https://savaceherbs.ru/x1/` | 301 | пустое тело, заголовок `Location: https://savaceherbs.ru/` |
+| остальные номера 1–8 на `savaceherbs.ru` | 404 | HTML с `<title>` «Страница не найдена — Savace & Herbs», canonical — `https://savaceherbs.ru/404/` |
+| `https://loft43.ru/z2/` | 200 | папки в git нет. `<title>`: «Аренда зала на Покровке, 43 — лофт для событий до 15 гостей», canonical — `https://loft43.ru/` |
+| `https://loft43.ru/c1/` | 200 | папки в git нет. `<title>`: «Камерный лофт на Покровке у Китай-города до 15 гостей \| Лофт 43», canonical — `https://loft43.ru/` |
+| `https://loft43.ru/x1/` | 200 | папки в git нет. `<title>`: «Лофт 43 — камерное пространство на Покровке до 15 гостей», canonical — `https://loft43.ru/v1-codex/` |
+| `https://loft43.ru/x2/` | 200 | папки в git нет. `<title>` тот же, что у `/x1/`, canonical — `https://loft43.ru/x2/` |
+| `https://loft43.ru/x3/` | 200 | папки в git нет. `<title>`: «Аренда пространства на Покровке, 43 — Лофт 43 в Москве», canonical — `https://loft43.ru/` |
 
-Перед новым номером открой URL. Номер может быть занят на сайте и отсутствовать в этом репозитории, а код ответа со временем меняется.
+Перед новым номером открой URL. Номер может быть занят на сайте и отсутствовать в этом репозитории. На `savaceherbs.ru` непустой 404 — страница ошибки сайта (canonical `/404/`), а `/x1/` отвечает 301 на корень домена. Код ответа со временем меняется.
 
-Корень `https://events.pressgurwitz.art/` — каталог «варианты дизайна», его HTML в репозитории не хранится. На 2026-11-30 в таблице каталога одна строка: «Варианты готовятся». Часть адресов `<префикс><номер>` при этом уже отвечает 200. Занятость номера проверяй запросом к самому URL.
+Корень `https://events.pressgurwitz.art/` — каталог «варианты дизайна», его HTML в репозитории не хранится. На 2026-12-07 заголовки таблицы: «Вариант», «Модель», «Статус». Строк вариантов нет. Под заголовками текст: «Варианты готовятся — появятся здесь автоматически по мере выкладки моделями.» Над таблицей: «Внутренний каталог для выбора дизайна. Z — ZCode, K — Kimi, C — Claude, X — Codex.» Часть адресов `<префикс><номер>` при этом уже отвечает 200. Занятость номера проверяй запросом к самому URL.
 
 Если строка не находится, смотри `/var/log/qp-deploy.log` на CX43. Caddyfile, docker-compose, DNS и корень сайта этим репозиторием не меняются.
 
